@@ -53,7 +53,6 @@ CRAFT is Emergence AI's platform for **machine-scale data automation** — it le
 
 ## Project MCP Configuration
 
-Configured in `mcp.json.example` (copy to `mcp.json` locally — do not commit):
 
 ```json
 {
@@ -62,7 +61,6 @@ Configured in `mcp.json.example` (copy to `mcp.json` locally — do not commit):
       "type": "http",
       "url": "https://nebius.emergence.ai/mcp",
       "headers": {
-        "X-Project-ID": "your-project-id-here"
       },
       "auth": {
         "CLIENT_ID": "em-runtime-mcp",
@@ -74,7 +72,6 @@ Configured in `mcp.json.example` (copy to `mcp.json` locally — do not commit):
 ```
 
 - **Endpoint:** Nebius-hosted Emergence deployment (`nebius.emergence.ai`)
-- **Project ID:** `your-project-id-here`
 - **Auth:** OAuth via Keycloak (`em-runtime-mcp` client)
 
 ---
@@ -87,21 +84,11 @@ There are **9 active Snowflake data connections**, each with one database.
 
 | Connection Slug | Database | Domain |
 |---------------|----------|--------|
-| `brazilian-e-commerce-YOUR_PROJECT_SUFFIX` | BRAZILIAN_E_COMMERCE | Olist Brazilian e-commerce marketplace |
-| `crypto-YOUR_PROJECT_SUFFIX` | CRYPTO | Blockchain (Bitcoin, Ethereum, Zilliqa) |
-| `deps-dev-v1-YOUR_PROJECT_SUFFIX` | DEPS_DEV_V1 | Software dependencies & security advisories |
-| `firebase-YOUR_PROJECT_SUFFIX` | FIREBASE | Mobile app analytics events (Firebase) |
-| `ga4-YOUR_PROJECT_SUFFIX` | GA4 | Google Analytics 4 e-commerce |
-| `github-repos-YOUR_PROJECT_SUFFIX` | GITHUB_REPOS | GitHub repository metadata |
-| `idc-YOUR_PROJECT_SUFFIX` | IDC | Medical imaging / cancer research (DICOM, TCGA) |
-| `pancancer-atlas-1-YOUR_PROJECT_SUFFIX` | PANCANCER_ATLAS_1 | Genomic & clinical cancer data |
-| `thelook-ecommerce-YOUR_PROJECT_SUFFIX` | THELOOK_ECOMMERCE | Retail e-commerce analytics |
 
 ---
 
 ### 1. BRAZILIAN_E_COMMERCE
 
-- **FQN:** `brazilian-e-commerce-YOUR_PROJECT_SUFFIX.BRAZILIAN_E_COMMERCE`
 - **Description:** Olist Brazilian e-commerce marketplace as a star-like operational analytics layer centered on `OLIST_ORDERS`, with related fact tables for line items (`OLIST_ORDER_ITEMS`), payments (`OLIST_ORDER_PAYMENTS`), and reviews (`OLIST_ORDER_REVIEWS`), plus dimension/reference tables for customers, sellers, products, geolocation, and category translation.
 - **Key join paths:** Orders → customers via `customer_id`; order items → products/sellers via `product_id`/`seller_id`; postal codes → geolocation via `*_zip_code_prefix`.
 - **Use cases:** Funnel analysis, fulfillment, logistics, customer satisfaction.
@@ -110,7 +97,6 @@ There are **9 active Snowflake data connections**, each with one database.
 
 ### 2. CRYPTO
 
-- **FQN:** `crypto-YOUR_PROJECT_SUFFIX.CRYPTO`
 - **Description:** Comprehensive blockchain data across Bitcoin, Ethereum, and Zilliqa. Schemas include CRYPTO_BAND, CRYPTO_BITCOIN, CRYPTO_ETHEREUM with blocks, transactions, and logs.
 - **Key tables:** `BLOCKS`, `TRANSACTIONS`, `LOGS`
 - **Key identifiers:** `block_height`, `transaction_hash`
@@ -120,7 +106,6 @@ There are **9 active Snowflake data connections**, each with one database.
 
 ### 3. DEPS_DEV_V1 ⭐ Recommended
 
-- **FQN:** `deps-dev-v1-YOUR_PROJECT_SUFFIX.DEPS_DEV_V1`
 - **Description:** Software dependencies and security advisories. Tracks package versions, dependencies, and related metadata across systems like MAVEN and NPM.
 - **Key tables:** `ADVISORIES` (security advisories with severity, disclosure timestamps), `DEPENDENCIES` (package dependency graphs)
 - **Temporal model:** `SnapshotAt` timestamps for historical state tracking
@@ -130,7 +115,6 @@ There are **9 active Snowflake data connections**, each with one database.
 
 ### 4. FIREBASE
 
-- **FQN:** `firebase-YOUR_PROJECT_SUFFIX.FIREBASE`
 - **Description:** User interaction events from a mobile application using Firebase analytics. Partitioned tables by date range.
 - **Key tables:** `EVENTS` (user interactions, timestamps, event types, user identifiers), `AUG` (August events subset)
 - **Key identifiers:** `user_pseudo_id`
@@ -140,7 +124,6 @@ There are **9 active Snowflake data connections**, each with one database.
 
 ### 5. GA4
 
-- **FQN:** `ga4-YOUR_PROJECT_SUFFIX.GA4`
 - **Description:** Google Analytics 4 e-commerce user interactions and behaviors.
 - **Key schema:** `GA4_OBFUSCATED_SAMPLE_ECOMMERCE`
 - **Key tables:** `DEC_2020_SESSIONS`, `DEC_ENGAGED_SESSIONS`, date-partitioned `EVENTS` tables, `PURCHASED_USERS_NOV`
@@ -150,7 +133,6 @@ There are **9 active Snowflake data connections**, each with one database.
 
 ### 6. GITHUB_REPOS
 
-- **FQN:** `github-repos-YOUR_PROJECT_SUFFIX.GITHUB_REPOS`
 - **Description:** GitHub repository insights — programming languages, licenses, commits, file contents, and metadata.
 - **Key tables:** `LANGUAGES`, `LICENSES`, `SAMPLE_COMMITS`, `SAMPLE_CONTENTS`, `SAMPLE_FILES`, `SAMPLE_REPOS`
 - **Key identifier:** `repo_name` (primary key across tables)
@@ -160,7 +142,6 @@ There are **9 active Snowflake data connections**, each with one database.
 
 ### 7. IDC (Imaging Data Commons)
 
-- **FQN:** `idc-YOUR_PROJECT_SUFFIX.IDC`
 - **Description:** Imaging analysis and cancer research. Integrates imaging and clinical metadata.
 - **Key schema:** `IDC_V17`
 - **Key tables:** `ANALYSIS_RESULTS_METADATA`, `AUXILIARY_METADATA`, `TCGA_CLINICAL_REL9`, `DICOM_ALL`, `VERSION_METADATA`
@@ -170,7 +151,6 @@ There are **9 active Snowflake data connections**, each with one database.
 
 ### 8. PANCANCER_ATLAS_1
 
-- **FQN:** `pancancer-atlas-1-YOUR_PROJECT_SUFFIX.PANCANCER_ATLAS_1`
 - **Description:** Genomic and clinical data from the PanCancer Atlas project across various cancer types.
 - **Key schema:** `PANCANCER_ATLAS_FILTERED`
 - **Key tables:** `ALL_CNVR_DATA_BY_GENE_FILTERED`, `CLINICAL_PANCAN_PATIENT_WITH_FOLLOWUP_FILTERED`, `MC3_MAF_V5_ONE_PER_TUMOR_SAMPLE`
@@ -181,7 +161,6 @@ There are **9 active Snowflake data connections**, each with one database.
 
 ### 9. THELOOK_ECOMMERCE
 
-- **FQN:** `thelook-ecommerce-YOUR_PROJECT_SUFFIX.THELOOK_ECOMMERCE`
 - **Description:** Retail e-commerce funnel from customer profiles and product catalog through inventory, orders, order items, and site events.
 - **Key tables:** `USERS`, `PRODUCTS`, `DISTRIBUTION_CENTERS`, `ORDERS`, `ORDER_ITEMS`, `EVENTS`, `INVENTORY_ITEMS`
 - **Timestamp anchors:** `created_at`, `shipped_at`, `delivered_at`, `returned_at`, `sold_at`

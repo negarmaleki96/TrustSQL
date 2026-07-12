@@ -98,7 +98,6 @@ class CraftMCPAdapter:
     def _default_connection(self) -> CraftConnection:
         connections = self.list_connections()
         default_slug = self._settings.craft_connections.get(
-            "default_connection", "thelook-ecommerce-YOUR_PROJECT_SUFFIX"
         )
         for c in connections:
             if c.slug == default_slug:
