@@ -53,7 +53,7 @@ CRAFT is Emergence AI's platform for **machine-scale data automation** — it le
 
 ## Project MCP Configuration
 
-Configured in `mcp.json`:
+Configured in `mcp.json.example` (copy to `mcp.json` locally — do not commit):
 
 ```json
 {

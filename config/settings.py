@@ -14,6 +14,19 @@ from dotenv import load_dotenv
 load_dotenv()
 
 ROOT = Path(__file__).resolve().parent.parent
+_PLACEHOLDER_PROJECT_IDS = {"", "your-project-id-here", "YOUR_PROJECT_ID"}
+
+
+def _expand_placeholders(value: Any) -> Any:
+    """Replace ${CRAFT_PROJECT_SUFFIX} in config strings."""
+    suffix = os.getenv("CRAFT_PROJECT_SUFFIX", "YOUR_PROJECT_SUFFIX")
+    if isinstance(value, str):
+        return value.replace("${CRAFT_PROJECT_SUFFIX}", suffix)
+    if isinstance(value, dict):
+        return {_expand_placeholders(k): _expand_placeholders(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_expand_placeholders(item) for item in value]
+    return value
 
 
 @dataclass
@@ -57,7 +70,7 @@ class Settings:
         if weights_path.exists():
             weights = yaml.safe_load(weights_path.read_text()) or {}
         if connections_path.exists():
-            connections = yaml.safe_load(connections_path.read_text()) or {}
+            connections = _expand_placeholders(yaml.safe_load(connections_path.read_text()) or {})
         if policies_path.exists():
             policies = yaml.safe_load(policies_path.read_text()) or {}
 
@@ -76,18 +89,24 @@ class Settings:
 
 
 def _load_mcp_config(path: Path) -> CraftMCPConfig:
+    env_project_id = os.getenv("CRAFT_PROJECT_ID", "")
+    default_url = os.getenv("CRAFT_MCP_URL", "https://nebius.emergence.ai/mcp")
+
     if not path.exists():
         return CraftMCPConfig(
-            url="https://nebius.emergence.ai/mcp",
-            project_id="your-project-id-here",
+            url=default_url,
+            project_id=env_project_id,
             access_token=os.getenv("CRAFT_ACCESS_TOKEN"),
         )
     data = json.loads(path.read_text())
     craft = data.get("mcpServers", {}).get("Craft", {})
     headers = craft.get("headers", {})
+    project_id = headers.get("X-Project-ID", "")
+    if project_id in _PLACEHOLDER_PROJECT_IDS:
+        project_id = env_project_id
     return CraftMCPConfig(
-        url=craft.get("url", "https://nebius.emergence.ai/mcp"),
-        project_id=headers.get("X-Project-ID", ""),
+        url=craft.get("url", default_url),
+        project_id=project_id,
         client_id=craft.get("auth", {}).get("CLIENT_ID", "em-runtime-mcp"),
         access_token=os.getenv("CRAFT_ACCESS_TOKEN"),
     )

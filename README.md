@@ -8,7 +8,7 @@ TrustSQL verifies whether the **result** of a SQL query can be trusted. A query 
 
 | Layer | Platform |
 |-------|----------|
-| Data | **CRAFT MCP** via [`mcp.json`](mcp.json) |
+| Data | **CRAFT MCP** via [`mcp.json.example`](mcp.json.example) |
 | LLM | **Nebius Token Factory** |
 | UI | **Streamlit** |
 
@@ -18,9 +18,11 @@ TrustSQL verifies whether the **result** of a SQL query can be trusted. A query 
 # Install dependencies
 pip install -r requirements.txt
 
-# Configure environment
+# Configure environment (never commit .env or mcp.json)
 cp .env.example .env
-# Add NEBIUS_API_KEY (CRAFT token optional — use sidebar OAuth sign-in)
+cp mcp.json.example mcp.json
+# Set NEBIUS_API_KEY, CRAFT_PROJECT_ID, and CRAFT_PROJECT_SUFFIX in .env
+# Connection slugs use the first 8 characters of your project ID as the suffix
 
 # Run
 streamlit run streamlit_app.py
@@ -29,10 +31,12 @@ streamlit run streamlit_app.py
 ## Environment Variables
 
 ```bash
-NEBIUS_API_KEY=...           # Nebius Token Factory
+NEBIUS_API_KEY=...              # Nebius Token Factory
 NEBIUS_MODEL=meta-llama/Meta-Llama-3.1-70B-Instruct
-CRAFT_ACCESS_TOKEN=...       # Optional — sidebar OAuth sign-in is preferred
-TRUSTSQL_OFFLINE_MODE=false  # Use DuckDB fallback when true
+CRAFT_PROJECT_ID=...            # Emergence project UUID (also in mcp.json)
+CRAFT_PROJECT_SUFFIX=...        # First 8 chars of project ID (connection slug suffix)
+CRAFT_ACCESS_TOKEN=...          # Optional — sidebar OAuth sign-in is preferred
+TRUSTSQL_OFFLINE_MODE=false     # Use DuckDB fallback when true
 ```
 
 ## CRAFT MCP (Live Snowflake)
